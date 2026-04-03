@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Calculator</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Main Container */
+.calculator {
+    width: 350px;
+    background: #1e1e1e;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+/* Display */
+.display {
+    background: black;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    text-align: right;
+}
+
+#historyDisplay {
+    font-size: 12px;
+    color: #aaa;
+    min-height: 15px;
+}
+
+#mainDisplay {
+    font-size: 28px;
+    word-wrap: break-word;
+}
+
+/* Buttons */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+button {
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    background: #2a2a2a;
+    color: white;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #3a3a3a;
+}
+
+.operator {
+    background: #ff9500;
+}
+
+.equal {
+    background: #4cafef;
+    grid-column: span 2;
+}
+
+.memory {
+    background: #444;
+}
+
+/* History Panel */
+.history-panel {
+    margin-top: 10px;
+    max-height: 100px;
+    overflow-y: auto;
+    font-size: 12px;
+    color: #bbb;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <div class="display">
+        <div id="historyDisplay"></div>
+        <div id="mainDisplay">0</div>
+    </div>
+
+    <div class="buttons">
+
+        <!-- Memory -->
+        <button class="memory" onclick="memoryClear()">MC</button>
+        <button class="memory" onclick="memoryRecall()">MR</button>
+        <button class="memory" onclick="memoryAdd()">M+</button>
+        <button class="memory" onclick="memorySubtract()">M-</button>
+
+        <!-- Controls -->
+        <button onclick="clearAll()">C</button>
+        <button onclick="backspace()">⌫</button>
+        <button onclick="append('%')">%</button>
+        <button class="operator" onclick="append('/')">÷</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('*')">×</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="operator" onclick="append('-')">−</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="operator" onclick="append('+')">+</button>
+
+        <button onclick="toggleSign()">±</button>
+        <button onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+    </div>
+
+    <div class="history-panel" id="historyPanel"></div>
+
+</div>
+
+<script>
+let currentInput = "";
+let memory = 0;
+let history = [];
+
+/* Append Input */
+function append(value) {
+    if (currentInput === "0") currentInput = "";
+    currentInput += value;
+    updateDisplay();
+}
+
+/* Clear */
+function clearAll() {
+    currentInput = "";
+    updateDisplay();
+}
+
+/* Backspace */
+function backspace() {
+    currentInput = currentInput.slice(0, -1);
+    updateDisplay();
+}
+
+/* Toggle Sign */
+function toggleSign() {
+    if (currentInput) {
+        currentInput = (parseFloat(currentInput) * -1).toString();
+        updateDisplay();
+    }
+}
+
+/* Safe Calculate */
+function calculate() {
+    try {
+        let expression = currentInput.replace(/÷/g, '/').replace(/×/g, '*');
+
+        // Avoid invalid patterns
+        if (/[^0-9+\-*/.%() ]/.test(expression)) {
+            throw "Invalid Input";
+        }
+
+        let result = Function("return " + expression)();
+
+        if (!isFinite(result)) throw "Math Error";
+
+        addHistory(currentInput + " = " + result);
+
+        currentInput = result.toString();
+        updateDisplay();
+
+    } catch {
+        currentInput = "Error";
+        updateDisplay();
+        setTimeout(() => currentInput = "", 1500);
+    }
+}
+
+/* Display */
+function updateDisplay() {
+    document.getElementById("mainDisplay").innerText = currentInput || "0";
+}
+
+/* History */
+function addHistory(entry) {
+    history.unshift(entry);
+    if (history.length > 10) history.pop();
+
+    document.getElementById("historyPanel").innerHTML =
+        history.map(h => `<div>${h}</div>`).join("");
+}
+
+/* Memory Functions */
+function memoryClear() {
+    memory = 0;
+}
+
+function memoryRecall() {
+    currentInput += memory.toString();
+    updateDisplay();
+}
+
+function memoryAdd() {
+    memory += parseFloat(currentInput) || 0;
+}
+
+function memorySubtract() {
+    memory -= parseFloat(currentInput) || 0;
+}
+</script>
+
+</body>
+</html>
